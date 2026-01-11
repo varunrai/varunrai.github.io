@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Migrating to Amazon FSx for NetApp ONTAP - Infographic</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Palette - 'Brilliant Blues & Energetic Playful' inspired */
+        :root {
+            --primary: #2563EB; /* Blue 600 */
+            --primary-dark: #1E40AF; /* Blue 800 */
+            --accent: #F97316; /* Orange 500 */
+            --accent-light: #FB923C; /* Orange 400 */
+            --bg-light: #F3F4F6; /* Gray 100 */
+            --text-main: #1F2937; /* Gray 800 */
+            --card-bg: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+
+        /* Utility for Diagram Nodes (CSS Shapes instead of SVG) */
+        .node-card {
+            background: white;
+            border-left: 5px solid var(--primary);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .connector-line {
+            width: 2px;
+            background-color: #CBD5E1; /* Slate 300 */
+            margin: 0 auto;
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+    <!-- 
+        NARRATIVE PLAN:
+        1. Hero: Hook user with "Breaking Gravity" concept.
+        2. Strategic Pillars: 3 Key benefits (Zero Refactoring, Cost, IaC).
+        3. Cost & Efficiency: Visualize the Savings Stack (Chart.js Bar) and TCO (Chart.js Doughnut).
+        4. Tech Deep Dive: Tiering Visual (CSS Flow) & Protocols.
+        5. Comparison: Radar Chart comparing FSx ONTAP to alternatives.
+        6. Migration Path: Decision Tree (CSS Flow).
+        7. Conclusion: Call to Action.
+        
+        VISUALIZATION CHOICES (NO SVG):
+        - Storage Efficiency: Stacked Bar Chart (Chart.js) -> Goal: Compare/Change. Shows huge reduction.
+        - TCO: Doughnut Chart (Chart.js) -> Goal: Inform. Highlights percentage saved.
+        - Feature Comparison: Radar Chart (Chart.js) -> Goal: Compare. Multidimensional comparison suitable for "Enterprise" vs "DIY".
+        - Tiering & Migration: CSS-based Flowcharts -> Goal: Organize/Process.
+        
+        PALETTE: Brilliant Blue (#2563EB) & Energetic Orange (#F97316).
+    -->
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- HERO SECTION -->
+    <header class="max-w-6xl mx-auto mb-12 text-center">
+        <div class="inline-block px-3 py-1 mb-4 text-sm font-semibold text-blue-800 bg-blue-100 rounded-full">
+            Cloud Migration Strategy
+        </div>
+        <h1 class="text-4xl md:text-6xl font-extrabold mb-6 tracking-tight">
+            Breaking the <span class="gradient-text">Gravity</span> of On-Premise Storage
+        </h1>
+        <p class="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+            Don't migrate to AWS without knowing the game-changing benefits of <strong>Amazon FSx for NetApp ONTAP</strong>. Move beyond simple storage to operational transformation.
+        </p>
+    </header>
+
+    <!-- STRATEGIC PILLARS GRID -->
+    <section class="max-w-6xl mx-auto mb-16">
+        <div class="mb-6">
+            <h2 class="text-3xl font-bold text-gray-800 border-l-8 border-orange-500 pl-4">The Strategic "Why"</h2>
+            <p class="mt-2 text-gray-600">Migrating isn't just about hardware retirement; it's about gaining capabilities. Here are the three pillars of value.</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Pillar 1 -->
+            <div class="bg-white p-8 rounded-xl shadow-lg border-t-4 border-blue-600 hover:shadow-xl transition-shadow">
+                <div class="text-5xl mb-4">🏗️</div>
+                <h3 class="text-xl font-bold mb-2">Zero-Refactoring</h3>
+                <p class="text-gray-600">True "Lift & Shift". Keep your SnapMirror relationships, snapshots, and scripts. No need to rewrite applications for object storage.</p>
+            </div>
+            <!-- Pillar 2 -->
+            <div class="bg-white p-8 rounded-xl shadow-lg border-t-4 border-orange-500 hover:shadow-xl transition-shadow">
+                <div class="text-5xl mb-4">💰</div>
+                <h3 class="text-xl font-bold mb-2">Cost Radicalism</h3>
+                <p class="text-gray-600">Stop paying for "air". Achieve 30-50% TCO reduction through automatic tiering and high-efficiency compression.</p>
+            </div>
+            <!-- Pillar 3 -->
+            <div class="bg-white p-8 rounded-xl shadow-lg border-t-4 border-blue-600 hover:shadow-xl transition-shadow">
+                <div class="text-5xl mb-4">💻</div>
+                <h3 class="text-xl font-bold mb-2">Infrastructure as Code</h3>
+                <p class="text-gray-600">Native AWS service. Define volumes, SVMs, and backup policies entirely in Terraform or CloudFormation.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- DATA EFFICIENCY SECTION -->
+    <section class="max-w-6xl mx-auto mb-16 bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div class="p-8 md:p-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">The "Savings Stack": Cost & Efficiency</h2>
+            <p class="text-lg text-gray-600 mb-8 max-w-4xl">
+                One of the most compelling reasons to choose FSx for ONTAP is the efficiency engine. Unlike standard disk storage where 1TB = 1TB cost, ONTAP uses Deduplication, Compression, and Compaction to dramatically shrink the physical footprint.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                
+                <!-- Chart 1: Storage Efficiency -->
+                <div class="flex flex-col">
+                    <div class="chart-container">
+                        <canvas id="efficiencyChart"></canvas>
+                    </div>
+                    <div class="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-100">
+                        <h4 class="font-bold text-blue-800">Footprint Reduction</h4>
+                        <p class="text-sm text-blue-700">Visualizing a typical 100TB dataset. Through efficiency features, only ~35TB of physical storage is actually consumed and paid for.</p>
+                    </div>
+                </div>
+
+                <!-- Chart 2: TCO Savings -->
+                <div class="flex flex-col">
+                    <div class="chart-container">
+                        <canvas id="tcoChart"></canvas>
+                    </div>
+                    <div class="mt-4 p-4 bg-orange-50 rounded-lg border border-orange-100">
+                        <h4 class="font-bold text-orange-800">Total Cost of Ownership</h4>
+                        <p class="text-sm text-orange-700">By moving cold data to the Capacity Pool tier and removing duplicates, organizations often see up to a 50% reduction in costs compared to over-provisioned on-prem hardware.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- TECHNICAL DEEP DIVE: TIERING -->
+    <section class="max-w-6xl mx-auto mb-16">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            
+            <!-- Tiering Logic -->
+            <div>
+                <h2 class="text-3xl font-bold text-gray-800 border-l-8 border-blue-600 pl-4 mb-4">Intelligent Tiering</h2>
+                <p class="text-gray-600 mb-6">
+                    This is the "Secret Sauce." Unlike other services that require manual intervention or file-system wide settings, ONTAP offers granular <strong>Volume-Level Tiering</strong>.
+                </p>
+                
+                <!-- CSS Diagram for Tiering -->
+                <div class="bg-gray-800 p-6 rounded-xl text-white relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 text-6xl font-bold">SSD</div>
+                    
+                    <!-- Hot Tier -->
+                    <div class="flex items-center mb-8">
+                        <div class="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center text-2xl shadow-lg z-10">🔥</div>
+                        <div class="ml-4 flex-1">
+                            <h4 class="text-xl font-bold text-red-400">Primary Tier (SSD)</h4>
+                            <p class="text-sm text-gray-300">Sub-millisecond latency. Active data lives here.</p>
+                        </div>
+                    </div>
+
+                    <!-- Transition Arrow -->
+                    <div class="flex justify-center mb-8">
+                        <div class="bg-gray-700 px-4 py-1 rounded-full text-xs border border-gray-600">
+                            Auto-tiering (e.g., 31 days inactivity)
+                        </div>
+                    </div>
+
+                    <!-- Cold Tier -->
+                    <div class="flex items-center">
+                        <div class="w-16 h-16 bg-blue-400 rounded-full flex items-center justify-center text-2xl shadow-lg z-10">🧊</div>
+                        <div class="ml-4 flex-1">
+                            <h4 class="text-xl font-bold text-blue-300">Capacity Pool Tier</h4>
+                            <p class="text-sm text-gray-300">Elastic, low-cost storage. Infrequently accessed data moves here automatically.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unified Protocols -->
+            <div>
+                <h2 class="text-3xl font-bold text-gray-800 border-l-8 border-orange-500 pl-4 mb-4">Unified Protocols</h2>
+                <p class="text-gray-600 mb-6">
+                    Avoid protocol silos. Access the <strong>same data</strong> concurrently through different protocols, enabling complex workflows across Operating Systems.
+                </p>
+                
+                <div class="grid grid-cols-1 gap-4">
+                    <div class="bg-white border-2 border-blue-100 p-4 rounded-lg flex items-center shadow-sm">
+                        <div class="bg-blue-600 text-white font-bold py-2 px-4 rounded mr-4">SMB</div>
+                        <div>
+                            <p class="font-bold text-gray-800">Windows Workloads</p>
+                            <p class="text-xs text-gray-500">Native integration with Active Directory for seamless ACL handling.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white border-2 border-orange-100 p-4 rounded-lg flex items-center shadow-sm">
+                        <div class="bg-orange-500 text-white font-bold py-2 px-4 rounded mr-4">NFS</div>
+                        <div>
+                            <p class="font-bold text-gray-800">Linux / HPC</p>
+                            <p class="text-xs text-gray-500">NFSv3, NFSv4.0, NFSv4.1 support for compute clusters.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white border-2 border-purple-100 p-4 rounded-lg flex items-center shadow-sm">
+                        <div class="bg-purple-600 text-white font-bold py-2 px-4 rounded mr-4">iSCSI</div>
+                        <div>
+                            <p class="font-bold text-gray-800">Block Storage</p>
+                            <p class="text-xs text-gray-500">Critical for SQL Server FCI or VMWare Cloud on AWS targets.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- COMPARISON SECTION -->
+    <section class="max-w-6xl mx-auto mb-16">
+        <div class="text-center mb-10">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Choosing the Right Service</h2>
+            <p class="text-gray-600 mt-2">Why FSx for ONTAP stands out against other AWS File Services and DIY solutions.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-xl p-4 md:p-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Radar Chart -->
+                <div class="flex flex-col justify-center">
+                    <div class="chart-container">
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm text-gray-500 mt-4 italic">Score (1-5) based on feature richness and ease of management.</p>
+                </div>
+
+                <!-- Text Comparison -->
+                <div class="flex flex-col justify-center space-y-4">
+                    
+                    <div class="border-l-4 border-red-500 pl-4 py-2 bg-red-50 rounded-r-lg">
+                        <h4 class="font-bold text-red-800">The "Self-Hosted" Trap (EC2+EBS)</h4>
+                        <p class="text-sm text-gray-700">High "Administrative Tax". Requires manual HA configuration, OS patching, and limited throughput scaling.</p>
+                    </div>
+
+                    <div class="border-l-4 border-yellow-500 pl-4 py-2 bg-yellow-50 rounded-r-lg">
+                        <h4 class="font-bold text-yellow-800">Amazon EFS</h4>
+                        <p class="text-sm text-gray-700">Great for serverless/Linux, but lacks SMB support and the granular data efficiencies (dedupe/cloning) of ONTAP.</p>
+                    </div>
+
+                    <div class="border-l-4 border-green-500 pl-4 py-2 bg-green-50 rounded-r-lg">
+                        <h4 class="font-bold text-green-800">FSx for NetApp ONTAP</h4>
+                        <p class="text-sm text-gray-700">The "Best of Both Worlds". Enterprise features (Snapshots, FlexClones, Tiering) + AWS Management.</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MIGRATION PATH SECTION -->
+    <section class="max-w-6xl mx-auto mb-16">
+        <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">Your Migration Pathway</h2>
+        
+        <div class="flex flex-col md:flex-row justify-center items-stretch gap-6">
+            
+            <!-- Path A: NetApp Source -->
+            <div class="flex-1 bg-white p-6 rounded-xl shadow-md border-t-4 border-blue-600 flex flex-col items-center text-center">
+                <div class="bg-blue-100 text-blue-800 font-bold px-4 py-1 rounded-full mb-4">Source: On-Prem NetApp</div>
+                <div class="text-4xl mb-4">🔄</div>
+                <h3 class="text-xl font-bold mb-2">Use SnapMirror</h3>
+                <p class="text-sm text-gray-600 mb-4">The gold standard for replication. Maintains all metadata, snapshots, and efficiency savings.</p>
+                <div class="mt-auto w-full bg-blue-50 py-2 rounded text-blue-800 font-semibold text-sm">
+                    Result: "Cutover" with minimal downtime
+                </div>
+            </div>
+
+            <!-- Path B: Other Source -->
+            <div class="flex-1 bg-white p-6 rounded-xl shadow-md border-t-4 border-orange-500 flex flex-col items-center text-center">
+                <div class="bg-orange-100 text-orange-800 font-bold px-4 py-1 rounded-full mb-4">Source: Windows / Linux / Other</div>
+                <div class="text-4xl mb-4">📦</div>
+                <h3 class="text-xl font-bold mb-2">Use AWS DataSync</h3>
+                <p class="text-sm text-gray-600 mb-4">Managed data transfer service. Automates movement, verification, and preserves permissions (ACLs).</p>
+                <div class="mt-auto w-full bg-orange-50 py-2 rounded text-orange-800 font-semibold text-sm">
+                    Result: Verified, secure bulk transfer
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- CONCLUSION -->
+    <footer class="max-w-4xl mx-auto text-center bg-gray-900 text-white rounded-2xl p-10 mb-12 shadow-2xl">
+        <h2 class="text-3xl font-bold mb-4">Ready to Modernize?</h2>
+        <p class="text-gray-300 text-lg mb-8">
+            Don't just move your data. Make it smarter, cheaper, and more resilient.
+        </p>
+        <div class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full transition-colors cursor-pointer">
+            Run a Storage Assessment
+        </div>
+        <p class="text-xs text-gray-500 mt-4">Identify your active vs. cold data ratios to estimate your savings today.</p>
+    </footer>
+
+    <!-- JS IMPLEMENTATION -->
+    <script>
+        // --- HELPER: LABEL WRAPPING ---
+        function splitLabel(label, maxLength) {
+            if (label.length <= maxLength) return label;
+            const words = label.split(' ');
+            const lines = [];
+            let currentLine = words[0];
+
+            for (let i = 1; i < words.length; i++) {
+                if ((currentLine + ' ' + words[i]).length <= maxLength) {
+                    currentLine += ' ' + words[i];
+                } else {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                }
+            }
+            lines.push(currentLine);
+            return lines;
+        }
+
+        // --- HELPER: TOOLTIP CONFIG ---
+        const commonTooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) {
+                        return label.join(' ');
+                    } else {
+                        return label;
+                    }
+                }
+            }
+        };
+
+        // --- CHART 1: STORAGE EFFICIENCY (STACKED BAR) ---
+        // Goal: Compare raw capacity vs actual stored to show savings.
+        const ctxEfficiency = document.getElementById('efficiencyChart').getContext('2d');
+        const efficiencyChart = new Chart(ctxEfficiency, {
+            type: 'bar',
+            data: {
+                labels: [splitLabel('Traditional Storage', 16), splitLabel('FSx for ONTAP', 16)],
+                datasets: [
+                    {
+                        label: 'Actual Data Stored',
+                        data: [100, 35],
+                        backgroundColor: '#2563EB', // Blue
+                        barPercentage: 0.6
+                    },
+                    {
+                        label: 'Savings (Dedupe/Compression)',
+                        data: [0, 65],
+                        backgroundColor: '#F97316', // Orange
+                        barPercentage: 0.6
+                    }
+                ]
+            },
+            options: {
+                maintainAspectRatio: false,
+                responsive: true,
+                plugins: {
+                    legend: { position: 'top' },
+                    tooltip: commonTooltipConfig,
+                    title: {
+                        display: true,
+                        text: 'Effective Storage Capacity (TB)'
+                    }
+                },
+                scales: {
+                    x: { stacked: true },
+                    y: { 
+                        stacked: true,
+                        title: { display: true, text: 'Terabytes (TB)' }
+                    }
+                }
+            }
+        });
+
+        // --- CHART 2: TCO SAVINGS (DOUGHNUT) ---
+        // Goal: Inform about the 50% savings.
+        const ctxTco = document.getElementById('tcoChart').getContext('2d');
+        const tcoChart = new Chart(ctxTco, {
+            type: 'doughnut',
+            data: {
+                labels: [splitLabel('Total Savings', 16), splitLabel('Remaining Cost', 16)],
+                datasets: [{
+                    data: [50, 50],
+                    backgroundColor: [
+                        '#F97316', // Orange (Savings)
+                        '#E5E7EB'  // Gray (Cost)
+                    ],
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                responsive: true,
+                plugins: {
+                    tooltip: commonTooltipConfig,
+                    legend: { position: 'bottom' },
+                    title: {
+                        display: true,
+                        text: 'TCO Reduction Potential'
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+
+        // Center Text Plugin for Doughnut
+        Chart.register({
+            id: 'centerText',
+            beforeDraw: function(chart) {
+                if (chart.config.type === 'doughnut') {
+                    var width = chart.width,
+                        height = chart.height,
+                        ctx = chart.ctx;
+            
+                    ctx.restore();
+                    var fontSize = (height / 114).toFixed(2);
+                    ctx.font = "bold " + fontSize + "em sans-serif";
+                    ctx.textBaseline = "middle";
+                    ctx.fillStyle = "#1F2937";
+            
+                    var text = "50%",
+                        textX = Math.round((width - ctx.measureText(text).width) / 2),
+                        textY = height / 2;
+            
+                    ctx.fillText(text, textX, textY);
+                    ctx.save();
+                }
+            }
+        });
+
+        // --- CHART 3: COMPARISON RADAR ---
+        // Goal: Compare complex feature sets across services.
+        const ctxCompare = document.getElementById('comparisonChart').getContext('2d');
+        
+        // Preparing labels with wrapping
+        const rawLabels = ['Multi-Protocol Support', 'Native High Availability', 'Storage Efficiency', 'Ease of Management', 'Enterprise Features'];
+        const wrappedLabels = rawLabels.map(l => splitLabel(l, 16));
+
+        const comparisonChart = new Chart(ctxCompare, {
+            type: 'radar',
+            data: {
+                labels: wrappedLabels,
+                datasets: [
+                    {
+                        label: 'FSx for ONTAP',
+                        data: [5, 5, 5, 5, 5],
+                        fill: true,
+                        backgroundColor: 'rgba(37, 99, 235, 0.2)', // Blue transparent
+                        borderColor: '#2563EB',
+                        pointBackgroundColor: '#2563EB',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#2563EB'
+                    },
+                    {
+                        label: 'Self-Hosted (EC2)',
+                        data: [5, 2, 2, 1, 3],
+                        fill: true,
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)', // Red transparent
+                        borderColor: '#EF4444',
+                        pointBackgroundColor: '#EF4444',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#EF4444'
+                    },
+                    {
+                        label: 'Amazon EFS',
+                        data: [2, 5, 3, 5, 3], 
+                        fill: true,
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)', // Amber transparent
+                        borderColor: '#F59E0B',
+                        pointBackgroundColor: '#F59E0B',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#F59E0B'
+                    }
+                ]
+            },
+            options: {
+                maintainAspectRatio: false,
+                responsive: true,
+                plugins: {
+                    legend: { position: 'top' },
+                    tooltip: commonTooltipConfig,
+                },
+                scales: {
+                    r: {
+                        angleLines: { color: '#E5E7EB' },
+                        grid: { color: '#E5E7EB' },
+                        pointLabels: {
+                            font: { size: 11, weight: 'bold' },
+                            color: '#374151'
+                        },
+                        ticks: { display: false, max: 5 }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
